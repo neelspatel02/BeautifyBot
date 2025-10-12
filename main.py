@@ -68,6 +68,7 @@ import os
 import praw
 import sqlite3
 import time
+import urllib.parse
 
 
 load_dotenv()
@@ -96,7 +97,7 @@ class Config:
     REDDIT_USER_AGENT = os.getenv("reddit_user_agent")
 
     # BOT SETTINGS
-    SUBREDDITS = "developersIndia"   #My_Sandbox, IMadeThis
+    SUBREDDITS = "My_Sandbox"   #My_Sandbox, IMadeThis
     MIN_POST_LENGTH = 1000
     MAX_POST_LENGTH = 15000
     COMMENT_DELAY = 2
@@ -105,6 +106,8 @@ class Config:
     # groq
     GROQ_API_KEY = os.getenv("groq_api_key")
     GROQ_MODEL = "llama-3.1-8b-instant"
+
+    DATABASE_URL = os.getenv("database_url", "sqlite:///beautify-bot.db")
 
 #====================================================================================
 class DatabaseManager:
@@ -348,10 +351,10 @@ class BeautifyBot:
         text_length = len(post.selftext.strip())
 
         if text_length < Config.MIN_POST_LENGTH:    #1000
-            return False, Messages.VALIDATION_REASONS["too_short"]
+            return False, Messages.VALIDATION_REASONS["too_short"].format(length=text_length)
         
         if text_length > Config.MAX_POST_LENGTH:    #15000
-            return False, Messages.VALIDATION_REASONS["too_long"]
+            return False, Messages.VALIDATION_REASONS["too_long"].format(length=text_length)
         
         return True, "Valid"
     
